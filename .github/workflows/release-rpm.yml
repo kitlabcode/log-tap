@@ -23,10 +23,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: transport/go.mod
+          cache-dependency-path: transport/go.sum
       - name: Build RPM
         env:
           TAG: ${{ github.ref_name }}
           ARCH: ${{ matrix.arch }}
+          RPM_BUILD_BACKEND: docker
         run: |
           version="${TAG#v}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {

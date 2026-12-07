@@ -308,6 +308,9 @@ the same major version as the target servers when possible:
 ALMA_VERSION=9 bash scripts/build-shipper-rpm.sh 1.0.0 x86_64
 ```
 
+Set `RPM_BUILD_BACKEND=docker` to use the AlmaLinux build container even when
+`rpmbuild` is installed on the host. The release workflow uses this option.
+
 ## Development checks
 
 ```bash

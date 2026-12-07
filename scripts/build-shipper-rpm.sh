@@ -5,6 +5,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${1:-1.0.0}"
 ARCH="${2:-$(uname -m)}"
 ALMA_VERSION="${ALMA_VERSION:-9}"
+RPM_BUILD_BACKEND="${RPM_BUILD_BACKEND:-auto}"
+
+if [[ "${RPM_BUILD_BACKEND}" != "auto" && "${RPM_BUILD_BACKEND}" != "docker" ]]; then
+  echo "RPM_BUILD_BACKEND must be auto or docker." >&2
+  exit 2
+fi
 
 case "${ARCH}" in
   x86_64|amd64)
@@ -64,7 +70,7 @@ rpmbuild_args=(
   --define "rpm_arch ${RPM_ARCH}"
 )
 
-if command -v rpmbuild >/dev/null 2>&1; then
+if [[ "${RPM_BUILD_BACKEND}" == "auto" ]] && command -v rpmbuild >/dev/null 2>&1; then
   rpmbuild "${rpmbuild_args[@]}"
 elif command -v docker >/dev/null 2>&1; then
   docker run --rm \
@@ -78,7 +84,7 @@ elif command -v docker >/dev/null 2>&1; then
       --define 'version ${VERSION}' \
       --define 'rpm_arch ${RPM_ARCH}'"
 else
-  echo "Install rpmbuild or Docker to build the RPM." >&2
+  echo "Install rpmbuild or Docker, or choose an available RPM_BUILD_BACKEND." >&2
   exit 1
 fi
 
