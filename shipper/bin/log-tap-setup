@@ -1,0 +1,4 @@
+#!/usr/bin/sh
+set -eu
+
+PYTHONPATH=/opt/log-tap exec /usr/bin/python3.11 -m shipper.setup "$@"

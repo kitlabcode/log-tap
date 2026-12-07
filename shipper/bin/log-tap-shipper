@@ -1,0 +1,5 @@
+#!/usr/bin/sh
+set -eu
+
+exec /usr/bin/python3.11 -m shipper \
+  --config /etc/log-tap/shipper.toml

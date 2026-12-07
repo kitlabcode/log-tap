@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+certs/server.crt
+certs/server.key
+dist/
+.rpm-work.*/

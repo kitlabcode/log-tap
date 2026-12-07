@@ -1,0 +1,29 @@
+[shipper]
+# Replace with the address or DNS name of the central receiver.
+receiver_url = "quic://RECEIVER_HOST:8788/ingest"
+transport = "quic"
+quic_ca_file = "/etc/log-tap/quic-ca.crt"
+# Set to the certificate's DNS name or IP if it differs from RECEIVER_HOST.
+# quic_server_name = "log-tap.example.net"
+
+# Literal paths and glob patterns are supported.
+paths = [
+  "/var/log/syslog",
+  "/var/log/messages",
+  "/var/log/my-service/*.log",
+]
+
+# "end" avoids a historic backfill on first start; use "beginning" to backfill.
+start_at = "end"
+batch_size = 500
+flush_interval = 2.0
+poll_interval = 0.5
+request_timeout = 10.0
+state_file = "/var/lib/log-tap-shipper/state.json"
+
+# Defaults to the machine hostname; uncomment to override.
+# hostname = "test-node-01"
+
+# For temporary lab testing only, certificate verification can be disabled:
+# quic_insecure_skip_verify = true
+# quic_sender_binary = "/opt/log-tap/bin/log-tap-quic-send"

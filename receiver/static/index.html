@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>log-tap</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">central log stream</p>
+          <h1>log-tap</h1>
+        </div>
+        <div class="status">
+          <span id="status-dot"></span>
+          <span id="status-text">Ready</span>
+        </div>
+      </header>
+
+      <form id="filters">
+        <label>
+          Host
+          <input id="host" name="host" list="host-options" placeholder="server-01, server-02" autocomplete="off">
+          <datalist id="host-options"></datalist>
+        </label>
+        <label>
+          Source file
+          <input id="source-file" name="source_file" list="source-options" placeholder="/var/log/syslog, /var/log/app.log" autocomplete="off">
+          <datalist id="source-options"></datalist>
+        </label>
+        <label class="search">
+          Search
+          <input id="query" name="q" placeholder="error, request id, test..." autocomplete="off">
+        </label>
+        <label>
+          Limit
+          <select id="limit" name="limit">
+            <option value="100">100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+          </select>
+        </label>
+        <button type="submit">Refresh</button>
+        <label class="toggle">
+          <input id="live-stream" type="checkbox" checked>
+          <span>Auto-refresh (live)</span>
+        </label>
+      </form>
+      <p class="filter-help">Leave filters blank to watch all servers and files. Select multiple values by separating them with commas.</p>
+
+      <section class="log-panel">
+        <div class="summary">
+          <span id="count">0 events</span>
+          <span id="updated">Not loaded</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Received</th>
+                <th>Host</th>
+                <th>Source</th>
+                <th>Line</th>
+              </tr>
+            </thead>
+            <tbody id="logs"></tbody>
+          </table>
+        </div>
+        <p id="empty" hidden>No log events match these filters.</p>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

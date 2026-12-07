@@ -1,0 +1,24 @@
+[Unit]
+Description=Ship system logs to log-tap
+Documentation=https://github.com/kitlabcode/log-tap
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/log-tap
+Environment=PYTHONPATH=/opt/log-tap
+ExecStart=/opt/log-tap/bin/log-tap-shipper
+Restart=always
+RestartSec=5
+StateDirectory=log-tap-shipper
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/var/log
+ReadWritePaths=/var/lib/log-tap-shipper
+
+[Install]
+WantedBy=multi-user.target

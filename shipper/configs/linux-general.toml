@@ -1,0 +1,15 @@
+[shipper]
+receiver_url = "quic://RECEIVER_HOST:8788/ingest"
+quic_ca_file = "/etc/log-tap/quic-ca.crt"
+paths = [
+  "/var/log/syslog",
+  "/var/log/messages",
+  "/var/log/auth.log",
+  "/var/log/secure",
+]
+start_at = "end"
+batch_size = 500
+flush_interval = 2.0
+poll_interval = 0.5
+request_timeout = 10.0
+state_file = "/var/lib/log-tap-shipper/state.json"

@@ -1,0 +1,72 @@
+name: Release shipper RPMs
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: transport/go.mod
+      - name: Build RPM
+        env:
+          TAG: ${{ github.ref_name }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          version="${TAG#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Release tags must be vMAJOR.MINOR.PATCH" >&2
+            exit 1
+          }
+          bash scripts/build-shipper-rpm.sh "$version" "$ARCH"
+      - name: Verify RPM installation
+        env:
+          TAG: ${{ github.ref_name }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          version="${TAG#v}"
+          rpm="log-tap-shipper-${version}-1.el9.${ARCH}.rpm"
+          docker run --rm -v "$PWD/dist:/rpms:ro" almalinux:9 \
+            sh -c 'set -e; dnf -y -q install "/rpms/$1"; test -x /usr/bin/log-tap-setup; test -x /opt/log-tap/bin/log-tap-shipper; log-tap-setup --help >/dev/null' \
+            sh "$rpm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: dist/*.rpm
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rpm-*
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          sha256sum ./*.rpm > SHA256SUMS
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes "RPM release." ./*.rpm SHA256SUMS

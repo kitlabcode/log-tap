@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-logtap}
+      POSTGRES_USER: ${POSTGRES_USER:-logtap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  log-tap-receiver:
+    build:
+      context: .
+      dockerfile: receiver/Dockerfile
+      args:
+        ALMA_VERSION: ${ALMA_VERSION:-9}
+    image: log-tap-receiver:local
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-logtap}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-logtap}
+      PORT: 8787
+      QUIC_ADDRESS: ":8788"
+      QUIC_CERT_FILE: /certs/server.crt
+      QUIC_KEY_FILE: /certs/server.key
+    ports:
+      - "${LOG_TAP_PORT:-8787}:8787"
+      - "${QUIC_PORT:-8788}:8788/udp"
+    volumes:
+      - ${QUIC_CERT_DIR:-./certs}:/certs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
