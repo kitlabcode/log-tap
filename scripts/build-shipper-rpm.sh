@@ -77,12 +77,16 @@ elif command -v docker >/dev/null 2>&1; then
     --platform "${DOCKER_PLATFORM}" \
     -v "${workdir}:${workdir}" \
     "almalinux:${ALMA_VERSION}" \
-    sh -c "dnf -y install rpm-build >/dev/null && \
-      dnf -y install systemd-rpm-macros >/dev/null && \
-      rpmbuild -ba '${rpmbuild_root}/SPECS/log-tap-shipper.spec' \
-      --define '_topdir ${rpmbuild_root}' \
-      --define 'version ${VERSION}' \
-      --define 'rpm_arch ${RPM_ARCH}'"
+    sh -c '
+      set -eu
+      dnf -y install rpm-build systemd-rpm-macros >/dev/null
+      export HOME="$1"
+      exec setpriv --reuid "$2" --regid "$3" --clear-groups \
+        rpmbuild -ba "$1/rpmbuild/SPECS/log-tap-shipper.spec" \
+        --define "_topdir $1/rpmbuild" \
+        --define "version $4" \
+        --define "rpm_arch $5"
+    ' sh "${workdir}" "$(id -u)" "$(id -g)" "${VERSION}" "${RPM_ARCH}"
 else
   echo "Install rpmbuild or Docker, or choose an available RPM_BUILD_BACKEND." >&2
   exit 1
